@@ -16,6 +16,7 @@ import { setupGlobalAlertProxy } from './utils/toast';
 import { normalizeCoolapkDeepLink } from './utils/coolapkRoute';
 import { installDiagnosticLogging, logDiagnostic, logDiagnosticLimited, summarizeDiagnosticError } from './utils/diagnosticLogger';
 import { isResizeObserverWarning } from './utils/windowError';
+import { loadImageResource } from './utils/resourceCache';
 
 // 启动全局原生 alert 代理拦截，统一呈现顶部高质感 Toast
 // 手机上的图标不依赖系统字体；桌面继续沿用现有字体图标。
@@ -28,6 +29,21 @@ const pinia = createPinia();
 app.use(pinia);
 const settingsStore = useSettingsStore(pinia);
 let unregisterDeepLink: (() => void) | null = null;
+
+// static.coolapk.com（EdgeOne）对 Accept 含 image/* 的请求一律返回 567，而 WebView2 加载 <img> 时必带该头，
+// 导致动态与评论 HTML 中直接渲染的表情全部裂图。这里在加载失败后改走原生图片请求重试一次（与 AppImage 同一路径）。
+document.addEventListener('error', (event) => {
+  const img = event.target;
+  if (!(img instanceof HTMLImageElement) || img.dataset.nativeRetry) return;
+  let url: URL;
+  try { url = new URL(img.currentSrc || img.src); } catch { return; }
+  if (url.hostname !== 'static.coolapk.com') return;
+  img.dataset.nativeRetry = '1';
+  void loadImageResource(url.href, (resourceUrl) => CoolapkTauriAPI.getImageDataUrl(resourceUrl, {
+    cacheDir: settingsStore.settings.cachePath,
+    cacheTtlDays: settingsStore.settings.cacheTtlDays,
+  })).then((dataUrl) => { img.src = dataUrl; }).catch(() => {});
+}, true);
 
 // 全局挂载外部链接打开器，供 DOM v-html 中的 <a onclick="..."> 安全调用
 (window as any).__openCoolapkUrl = (url: string) => {
