@@ -2,7 +2,7 @@
   <div ref="panelRoot" class="categorized-emoji-panel" @click.stop>
     <div class="emoji-category-tabs custom-scrollbar" role="tablist" aria-label="表情分类">
       <button v-for="tab in tabs" :key="tab.id" type="button" role="tab" :title="tab.title" :aria-label="tab.title" :aria-selected="active === tab.id" :class="{ active: active === tab.id }" :disabled="managingBusy" @mousedown.prevent @click="active = tab.id">
-        <img v-if="tab.id === 'niuniu'" :src="EMOJI_GROUPS[3].items[0]?.url" alt="" />
+        <img v-if="tab.id === 'niuniu'" :src="resolveEmojiImageUrl(EMOJI_GROUPS[3].items[0]?.url || '')" alt="" referrerpolicy="no-referrer" />
         <svg v-else-if="tab.id === 'coolb'" class="coolb-category-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <circle cx="12" cy="12" r="9.5" />
           <path d="M17 8.5 13.5 14c-1.3 2-2.5 2.5-4 2-1.4-.5-2.2-1.6-2.2-3s.8-2.5 2.2-3c1.5-.5 2.7 0 4 1.5l3.5 4" />
@@ -31,7 +31,7 @@
       <template v-else>
         <div class="emoji-grid" :class="{ 'emoji-grid-recent': active === 'recent' }">
           <button v-for="item in items" :key="item.name" type="button" class="emoji-item-btn emoji-item" :title="'label' in item ? String(item.label) : item.name" :disabled="disabled || selecting" @mousedown.prevent @click="$emit('select', item.name)">
-            <img v-if="item.url" :src="item.url" :alt="item.name" loading="lazy" /><span v-else>{{ item.name }}</span>
+            <img v-if="item.url" :src="resolveEmojiImageUrl(item.url)" :alt="item.name" loading="lazy" referrerpolicy="no-referrer" /><span v-else>{{ item.name }}</span>
           </button>
         </div>
         <p v-if="!items.length" class="emoji-state">暂无最近使用的表情</p>
@@ -54,6 +54,7 @@ import { showToast } from '../../utils/toast';
 import { useAuthStore } from '../../stores/auth';
 import { useRecentEmojis } from '../../utils/recentEmojis';
 import { getEmojiUrl } from '../../utils/coolapkEmoji';
+import { resolveEmojiImageUrl } from '../../utils/emojiImage';
 import { EMOJI_GROUPS, normalizeEmojiPictures, type EmojiPicture } from '../../utils/emojiPanel';
 const props = withDefaults(defineProps<{ disabled?: boolean; selectedUrls?: string[] }>(), { disabled: false, selectedUrls: () => [] });
 const emit = defineEmits<{ select: [name: string]; picture: [picture: EmojiPicture] }>();

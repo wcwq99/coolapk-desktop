@@ -1,4 +1,5 @@
 import { getEmojiUrl } from './coolapkEmoji';
+import { resolveEmojiImageUrl } from './emojiImage';
 
 /** 直接创建文本、换行和表情节点，草稿里的标签与引号始终作为原文保留。 */
 export function createEditorTextNodes(text: string): Node[] {
@@ -14,7 +15,7 @@ export function createEditorTextNodes(text: string): Node[] {
     if (!url) appendText(match[0]);
     else {
       const image = document.createElement('img');
-      image.className = 'coolapk-emoji'; image.src = url; image.alt = match[0]; image.title = name;
+      image.className = 'coolapk-emoji'; image.src = resolveEmojiImageUrl(url); image.alt = match[0]; image.title = name; image.referrerPolicy = 'no-referrer';
       image.dataset.emoji = match[0]; image.contentEditable = 'false'; nodes.push(image);
     }
     offset = match.index! + match[0].length;

@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { renderCoolapkEmoji, EMOJI_MAP, EMOJI_BASE } from '../../utils/coolapkEmoji';
+import { loadImageResource, clearResourceMemoryCache } from '../../utils/resourceCache';
 
 describe('coolapkEmoji', () => {
   it('EMOJI_MAP contains known emojis', () => {
@@ -18,6 +19,15 @@ describe('coolapkEmoji', () => {
     expect(result).toContain('coolapk_emotion_1_hahaha.png');
     expect(result).toContain('alt="[哈哈哈]"');
     expect(result).toContain('title="哈哈哈"');
+    expect(result).toContain('referrerpolicy="no-referrer"');
+  });
+
+  it('renderCoolapkEmoji prefers the native-proxied data URL once cached', async () => {
+    clearResourceMemoryCache();
+    await loadImageResource(`${EMOJI_BASE}coolapk_emotion_1_hahaha.png`, async () => 'data:image/png;base64,AAAA');
+    const result = renderCoolapkEmoji('[哈哈哈]');
+    expect(result).toContain('src="data:image/png;base64,AAAA"');
+    clearResourceMemoryCache();
   });
 
   it('renderCoolapkEmoji converts [牛牛点赞] to img tag with data URL', () => {

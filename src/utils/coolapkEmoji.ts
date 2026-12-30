@@ -38,6 +38,7 @@ const COOLAPK_EMOJI_MAP: Record<string, string> = {
   '新酷币5€': 'coolapk_emotion_80.png'
 };
 
+import { resolveEmojiImageUrl } from './emojiImage';
 import { NIUNIU_EMOJI_MAP } from './niuniuEmojiData';
 import { COOLAPK_EXTRA_EMOJI_MAP } from './coolapkExtraEmojiData';
 
@@ -67,5 +68,5 @@ export function getEmojiUrl(name: string): string {
 export const renderCoolapkEmoji = (html: string) => html.replace(/\[([^\]\r\n]{1,20})\]/g, (match, name: string) => {
   const url = getEmojiUrl(name);
   if (!url) return match;
-  return `<img class="coolapk-emoji" src="${url}" alt="${match}" title="${name}">`;
+  return `<img class="coolapk-emoji" src="${resolveEmojiImageUrl(url)}" alt="${match}" title="${name}" referrerpolicy="no-referrer">`;
 });
